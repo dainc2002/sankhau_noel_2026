@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Sao kê công khai tiền ủng hộ và các khoản chi cho Sân khấu Noel. Gõ tên hoặc số tiền để tra cứu.">
+<meta property="og:title" content="Sân khấu Noel">
+<meta property="og:description" content="Sao kê công khai tiền ủng hộ và các khoản chi. Gõ tên để tra cứu.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dainc2002.github.io/sankhau_noel_2026/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 L27 26 H5 Z' fill='%231e8e3e'/%3E%3Crect x='14' y='26' width='4' height='5' fill='%23795548'/%3E%3Ccircle cx='16' cy='3' r='2.5' fill='%23fbbc04'/%3E%3Ccircle cx='12' cy='18' r='1.6' fill='%23d93025'/%3E%3Ccircle cx='19' cy='13' r='1.6' fill='%23fbbc04'/%3E%3Ccircle cx='20' cy='21' r='1.6' fill='%231a73e8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<title>Sân khấu Noel</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#202124;background:#fff;font-size:16px}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+  h1{font-size:20px;margin:4px 0 2px}
+  .sub{color:#5f6368;font-size:14px;margin:0 0 14px;line-height:1.5}
+  .stats{border:1px solid #dadce0;border-radius:8px;margin-bottom:14px}
+  .stat{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+  .stat+.stat{border-top:1px solid #eee}
+  .stat .l{color:#5f6368}
+  .stat .v{font-size:17px;font-weight:700}
+  .stat.con{background:#f3faf5}
+  .stat.con .v{color:#137333}
+  .search{position:sticky;top:0;background:#fff;padding:6px 0 8px;z-index:2}
+  input{width:100%;font-size:17px;padding:12px 14px;border:1px solid #9aa0a6;border-radius:8px;outline:none}
+  input:focus{border-color:#1a73e8}
+  .tabs{display:flex;gap:8px;margin-top:8px}
+  .tab{flex:1;padding:9px;border:1px solid #dadce0;background:#fff;border-radius:8px;font-size:15px;color:#3c4043}
+  .tab.on{background:#202124;color:#fff;border-color:#202124}
+  .sum{font-size:14px;color:#5f6368;margin:12px 2px 6px}
+  .sum b{color:#202124}
+  .sum{line-height:1.5}
+  .row{display:flex;gap:8px;padding:11px 2px;border-bottom:1px solid #eee}
+  .row .s{flex:0 0 30px;color:#80868b;font-size:14px;padding-top:1px}
+  .row .b{flex:1;min-width:0}
+  .row .n{font-weight:600}
+  .row .m{font-size:13px;color:#5f6368;margin-top:3px;line-height:1.4}
+  .row .a{font-weight:700;white-space:nowrap}
+  .row a{color:#1a73e8;text-decoration:none}
+  .empty{color:#5f6368;text-align:center;padding:30px 0}
+  .foot{color:#80868b;font-size:12px;text-align:center;margin-top:20px;line-height:1.6}
+  .lamps{position:relative;height:46px;margin:6px 0 12px}
+  .lamps svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .lamps .day{fill:none;stroke:#3c4043;stroke-width:1.6}
+  .lamps .bong{animation:nhay var(--d,1.6s) ease-in-out infinite alternate;animation-delay:var(--t,0s)}
+  @keyframes nhay{0%{opacity:1}100%{opacity:.25}}
+  #tuyet{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+  .sk{display:inline-block;height:14px;border-radius:7px;vertical-align:middle;background:linear-gradient(90deg,#eceef1 25%,#f6f7f8 37%,#eceef1 63%);background-size:400% 100%;animation:sk 1.4s ease infinite}
+  .sk.sm{height:10px;margin-top:8px}
+  @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+  #fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+  .fade{opacity:0;transform:translateY(6px);animation:fi .35s ease-out forwards}
+  @keyframes fi{to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.sk{animation:none}.lamps .bong,.fade{animation:none!important;opacity:1;transform:none}#fw,#tuyet{display:none}}
+</style></head><body><canvas id="tuyet"></canvas><canvas id="fw"></canvas><div class="wrap">
+  <h1 id="ten">Sân khấu Noel</h1>
+  <div class="lamps" id="lamps"></div>
+  <div id="app">
+  <p class="sub" id="sub"></p>
+  <div class="stats">
+    <div class="stat"><div class="l">Tổng thu</div><div class="v" id="thu"><span class="sk" style="width:118px"></span></div></div>
+    <div class="stat"><div class="l">Đã chi</div><div class="v" id="chi"><span class="sk" style="width:86px"></span></div></div>
+    <div class="stat con"><div class="l">Còn lại</div><div class="v" id="con"><span class="sk" style="width:118px"></span></div></div>
+  </div>
+  <div class="search">
+    <input id="q" type="search" placeholder="Gõ tên hoặc số tiền để tìm…" autocomplete="off">
+    <div class="tabs">
+      <button class="tab on" data-t="ungHo" id="t1">Ghi danh</button>
+      <button class="tab" data-t="chi" id="t2">Khoản chi</button>
+    </div>
+  </div>
+  <div class="sum" id="sum"></div>
+  <div id="list"><div class="row"><div class="s"></div><div class="b"><span class="sk" style="width:130px"></span><br><span class="sk sm" style="width:170px"></span></div><div class="a"><span class="sk" style="width:84px"></span></div></div><div class="row"><div class="s"></div><div class="b"><span class="sk" style="width:110px"></span><br><span class="sk sm" style="width:170px"></span></div><div class="a"><span class="sk" style="width:84px"></span></div></div><div class="row"><div class="s"></div><div class="b"><span class="sk" style="width:150px"></span><br><span class="sk sm" style="width:170px"></span></div><div class="a"><span class="sk" style="width:84px"></span></div></div><div class="row"><div class="s"></div><div class="b"><span class="sk" style="width:120px"></span><br><span class="sk sm" style="width:170px"></span></div><div class="a"><span class="sk" style="width:84px"></span></div></div><div class="row"><div class="s"></div><div class="b"><span class="sk" style="width:140px"></span><br><span class="sk sm" style="width:170px"></span></div><div class="a"><span class="sk" style="width:84px"></span></div></div><div class="row"><div class="s"></div><div class="b"><span class="sk" style="width:100px"></span><br><span class="sk sm" style="width:170px"></span></div><div class="a"><span class="sk" style="width:84px"></span></div></div></div>
+  <div class="foot" id="foot"></div>
+  </div>
+</div>
+<script>
+  var API = 'https://script.google.com/macros/s/AKfycbxSlo1F1MvuDNxJo8UQOALMsvKjDxea3R_25gsflKnOd2vzBIo3vzZV86pTuxqqti2Xkw/exec';
+  var $ = function (id) { return document.getElementById(id); };
+  var giam = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var money = function (n) { return n.toLocaleString('vi-VN') + ' ₫'; };
+  var norm = function (s) {
+    return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+  };
+  var esc = function (s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var total = function (a) { return a.reduce(function (s, r) { return s + r.tien; }, 0); };
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  var D = null, tab = 'ungHo', anim = true, daVe = false, luotXem = 0;
+
+  function dem(id, n, chay) {
+    var el = $(id), lan = (el._lan || 0) + 1;
+    el._lan = lan;
+    if (!chay || giam) { el.textContent = money(n); return; }
+    var t0 = null, dur = 1200;
+    (function step(t) {
+      if (el._lan !== lan) return;
+      if (!t0) t0 = t;
+      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = money(Math.round(n * e));
+      if (p < 1) requestAnimationFrame(step);
+    })(performance.now());
+    setTimeout(function () { if (el._lan === lan) el.textContent = money(n); }, dur + 300);
+  }
+
+  function veFoot() {
+    if (!D) return;
+    $('foot').innerHTML = esc('Số liệu lấy lúc ' + D.capNhat + '. Thấy sai sót xin báo người phụ trách.') +
+      (luotXem ? '<br>Trang đã có ' + Number(luotXem).toLocaleString('vi-VN') + ' lượt xem' : '');
+  }
+
+  // Vẽ trang từ số liệu. Lần đầu có hiệu ứng; các lần sau (số liệu mới về) chỉ cập nhật lặng lẽ.
+  function hien(data) {
+    var lanDau = !daVe;
+    var cu = D ? JSON.stringify([D.ungHo, D.chi, D.ten, D.stk, D.lienHe]) : '';
+    D = data;
+    D.ungHo.forEach(function (r) { r._k = norm([r.ten, r.ghiChu, r.ngay, r.hinhThuc].join(' ')); });
+    D.chi.forEach(function (r) { r._k = norm([r.noiDung, r.hangMuc, r.nguoiNhan, r.ghiChu, r.ngay].join(' ')); });
+    veFoot();
+    if (!lanDau && cu === JSON.stringify([D.ungHo, D.chi, D.ten, D.stk, D.lienHe])) return;
+    daVe = true;
+    var tongThu = total(D.ungHo), tongChi = total(D.chi);
+    $('ten').textContent = D.ten || 'Sao kê quỹ ủng hộ';
+    document.title = D.ten || document.title;
+    var sub = [];
+    if (D.stk) sub.push('Tài khoản: ' + D.stk);
+    if (D.lienHe) sub.push('Liên hệ: ' + D.lienHe);
+    $('sub').innerHTML = sub.map(esc).join('<br>');
+    dem('thu', tongThu, lanDau); dem('chi', tongChi, lanDau); dem('con', tongThu - tongChi, lanDau);
+    $('t1').textContent = 'Ghi danh (' + D.ungHo.length + ')';
+    $('t2').textContent = 'Khoản chi (' + D.chi.length + ')';
+    anim = lanDau;
+    render();
+    if (lanDau) setTimeout(phaoHoa, 400);
+  }
+
+  function match(r, q) {
+    if (!q) return true;
+    var digits = q.replace(/[.,\s₫d]/g, '');
+    if (/^\d+$/.test(digits)) {
+      var n = parseInt(digits, 10);
+      if (String(r.tien).indexOf(digits) === 0 || r.tien === n * 1000 || r.tien === n * 1000000) return true;
+    }
+    var k = ' ' + r._k.replace(/[()]/g, ' ');
+    return q.split(/\s+/).every(function (w) { return k.indexOf(' ' + w) >= 0; });
+  }
+
+  function render() {
+    if (!D) return;
+    var q = norm($('q').value);
+    var rs = D[tab].filter(function (r) { return match(r, q); });
+    var label = tab === 'ungHo' ? 'lượt ủng hộ' : 'khoản chi';
+    $('sum').innerHTML = q
+      ? 'Tìm thấy <b>' + rs.length + '</b> ' + label + ', cộng <b>' + money(total(rs)) + '</b>'
+      : (tab === 'ungHo' ? 'Mỗi tấm lòng góp thêm niềm vui cho mùa Giáng sinh. Xin chân thành cảm ơn!' : '<b>' + rs.length + '</b> ' + label);
+    if (!rs.length) { $('list').innerHTML = '<div class="empty">Không tìm thấy. Thử gõ ít chữ hơn, ví dụ chỉ một tên.</div>'; return; }
+    var hieuUng = anim; anim = false;
+    var cls = function (i) { return hieuUng && i < 25 ? ' fade" style="animation-delay:' + (i * 0.04).toFixed(2) + 's' : ''; };
+    $('list').innerHTML = rs.map(function (r, i) {
+      if (tab === 'ungHo') {
+        var m = [r.ngay, r.hinhThuc, r.ghiChu].filter(Boolean).map(esc).join(' · ');
+        return '<div class="row' + cls(i) + '"><div class="s">' + esc(r.stt) + '</div><div class="b"><div class="n">' + esc(r.ten) + '</div>' + (m ? '<div class="m">' + m + '</div>' : '') +
+               '</div><div class="a">' + money(r.tien) + '</div></div>';
+      }
+      var m2 = [r.ngay, r.hangMuc, r.nguoiNhan, r.ghiChu].filter(Boolean).map(esc).join(' · ');
+      var link = /^https?:\/\//.test(r.chungTu) ? ' · <a href="' + esc(r.chungTu) + '" target="_blank" rel="noopener">Xem chứng từ</a>' : '';
+      return '<div class="row' + cls(i) + '"><div class="s">' + esc(r.stt) + '</div><div class="b"><div class="n">' + esc(r.noiDung) + '</div><div class="m">' + m2 + link + '</div>' +
+             '</div><div class="a">' + money(r.tien) + '</div></div>';
+    }).join('');
+  }
+
+  var hen = null;
+  $('q').addEventListener('input', function () { clearTimeout(hen); hen = setTimeout(render, 80); });
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+    b.addEventListener('click', function () {
+      tab = b.getAttribute('data-t');
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) { x.classList.toggle('on', x === b); });
+      anim = true;
+      $('q').placeholder = tab === 'ungHo' ? 'Gõ tên hoặc số tiền để tìm…' : 'Gõ nội dung chi để tìm…';
+      render();
+    });
+  });
+
+  function phaoHoa() {
+    if (giam) return;
+    var cv = $('fw'), cx = cv.getContext && cv.getContext('2d');
+    if (!cx) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cx.scale(dpr, dpr);
+    var mau = ['#d93025', '#1e8e3e', '#f9ab00', '#d93025', '#188038', '#fbbc04'];
+    var ps = [], lanBan = 0, tong = 5, t0 = performance.now(), last = t0;
+    function ban() {
+      var x = W * (0.2 + Math.random() * 0.6), y = H * (0.12 + Math.random() * 0.25);
+      var c = mau[Math.floor(Math.random() * mau.length)], n = 28 + Math.floor(Math.random() * 10);
+      for (var i = 0; i < n; i++) {
+        var g = (Math.PI * 2 * i) / n + Math.random() * 0.2, v = 1.2 + Math.random() * 1.6;
+        ps.push({ x: x, y: y, vx: Math.cos(g) * v, vy: Math.sin(g) * v, a: 1, c: Math.random() < 0.3 ? '#fbbc04' : c });
+      }
+    }
+    (function ve(t) {
+      var dt = Math.min(3, (t - last) / 16.7); last = t;
+      if (lanBan < tong && t - t0 > lanBan * 550) { ban(); lanBan++; }
+      cx.clearRect(0, 0, W, H);
+      cx.lineWidth = 2.2; cx.lineCap = 'round';
+      for (var i = ps.length - 1; i >= 0; i--) {
+        var p = ps[i];
+        p.vx *= Math.pow(0.97, dt); p.vy = p.vy * Math.pow(0.97, dt) + 0.035 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.a -= 0.012 * dt;
+        if (p.a <= 0) { ps.splice(i, 1); continue; }
+        cx.globalAlpha = p.a; cx.strokeStyle = p.c;
+        cx.beginPath(); cx.moveTo(p.x - p.vx * 3, p.y - p.vy * 3); cx.lineTo(p.x, p.y); cx.stroke();
+      }
+      if (ps.length || lanBan < tong) requestAnimationFrame(ve);
+      else { cx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
+    })(t0);
+    setTimeout(function () { cv.style.display = 'none'; }, 9000);
+  }
+
+  // Dây đèn Noel: dây võng giữa các điểm treo, bóng nhiều màu nhấp nháy lệch nhịp.
+  function veDay() {
+    var W = $('lamps').clientWidth || 360, nhip = Math.max(3, Math.round(W / 120)), dw = W / nhip;
+    var mau = ['#d93025', '#fbbc04', '#1e8e3e', '#1a73e8', '#e8710a'];
+    var path = 'M0 6', bong = '', k = 0;
+    for (var i = 0; i < nhip; i++) {
+      var x0 = i * dw, x1 = x0 + dw;
+      path += ' Q' + (x0 + dw / 2).toFixed(1) + ' 34 ' + x1.toFixed(1) + ' 6';
+      for (var j = 1; j <= 4; j++) {
+        var t = j / 5, x = x0 + dw * t, y = 6 + 2 * t * (1 - t) * 28;
+        var c = mau[k++ % mau.length], d = (1.1 + Math.random() * 1.4).toFixed(2), tr = (Math.random() * 2).toFixed(2);
+        bong += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><rect x="-2" y="0" width="4" height="4" fill="#5f6368"/>' +
+          '<g class="bong" style="--d:' + d + 's;--t:-' + tr + 's"><circle cy="10" r="9" fill="' + c + '" opacity=".22"/><ellipse cy="9" rx="4" ry="5.5" fill="' + c + '"/></g></g>';
+      }
+    }
+    $('lamps').innerHTML = '<svg aria-hidden="true"><path class="day" d="' + path + '"/>' + bong + '</svg>';
+  }
+  veDay();
+
+  // Tuyết rơi nhẹ.
+  (function tuyet() {
+    if (giam) return;
+    var cv = $('tuyet'), cx = cv.getContext && cv.getContext('2d');
+    if (!cx) return;
+    var W, H, dpr = Math.min(window.devicePixelRatio || 1, 2), hat = [];
+    function co() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    co(); addEventListener('resize', co);
+    var so = Math.round(Math.min(70, W / 8));
+    for (var i = 0; i < so; i++) hat.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.4, v: 0.3 + Math.random() * 0.7, p: Math.random() * 6 });
+    var last = performance.now();
+    (function ve(t) {
+      var dt = Math.min(3, (t - last) / 16.7); last = t;
+      cx.clearRect(0, 0, W, H); cx.fillStyle = '#9fb7d4';
+      for (var i = 0; i < hat.length; i++) {
+        var h = hat[i]; h.y += h.v * dt; h.p += 0.02 * dt; h.x += Math.sin(h.p) * 0.3 * dt;
+        if (h.y > H + 5) { h.y = -5; h.x = Math.random() * W; }
+        cx.globalAlpha = 0.55; cx.beginPath(); cx.arc(h.x, h.y, h.r, 0, 6.283); cx.fill();
+      }
+      requestAnimationFrame(ve);
+    })(last);
+  })();
+
+  var vid = store.get('vid') || '';
+  if (!vid) { vid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); store.set('vid', vid); }
+  luotXem = Number(store.get('noel_luotXem')) || 0;
+
+  // 1) Hiện ngay số liệu lần trước (nếu có) để không phải chờ.
+  var cache = store.get('noel_soLieu');
+  if (cache) { try { hien(JSON.parse(cache)); } catch (e) {} }
+
+  // 2) Lấy số liệu mới nhất; về đến nơi thì cập nhật lặng lẽ.
+  var layLoi = 0;
+  function laySoLieu() {
+    fetch(API + '?json=1').then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ungHo) throw 0;
+      store.set('noel_soLieu', JSON.stringify(d));
+      hien(d);
+    }).catch(function () {
+      if (++layLoi < 3) { setTimeout(laySoLieu, 1500 * layLoi); return; }
+      if (!daVe) $('list').innerHTML = '<div class="empty">Không tải được số liệu. Kiểm tra mạng rồi tải lại trang.</div>';
+    });
+  }
+  laySoLieu();
+
+  // 3) Đếm lượt xem chạy ngầm, không làm chậm trang.
+  setTimeout(function () {
+    fetch(API + '?log=1&v=' + encodeURIComponent(vid)).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.luotXem) { luotXem = d.luotXem; store.set('noel_luotXem', String(luotXem)); veFoot(); }
+    }).catch(function () {});
+  }, 600);
+</script></body></html>
