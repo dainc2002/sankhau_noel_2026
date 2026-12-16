@@ -103,7 +103,7 @@
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
 
-  var D = null, tab = 'ungHo', anim = true, daVe = false, luotXem = 0;
+  var D = null, tab = 'ungHo', anim = true, daVe = false, luotXem = 0, nguoiXem = 0;
 
   function dem(id, n, chay) {
     var el = $(id), lan = (el._lan || 0) + 1;
@@ -123,7 +123,7 @@
   function veFoot() {
     if (!D) return;
     $('foot').innerHTML = esc('Số liệu lấy lúc ' + D.capNhat + '. Thấy sai sót xin báo người phụ trách.') +
-      (luotXem ? '<br>Trang đã có ' + Number(luotXem).toLocaleString('vi-VN') + ' lượt xem' : '');
+      (luotXem ? '<br>Trang đã có ' + Number(luotXem).toLocaleString('vi-VN') + ' lượt xem' + (nguoiXem ? ' · ' + Number(nguoiXem).toLocaleString('vi-VN') + ' người xem' : '') : '');
   }
 
   // Vẽ trang từ số liệu. Lần đầu có hiệu ứng; các lần sau (số liệu mới về) chỉ cập nhật lặng lẽ.
@@ -277,7 +277,7 @@
 
   var vid = store.get('vid') || '';
   if (!vid) { vid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); store.set('vid', vid); }
-  luotXem = Number(store.get('noel_luotXem')) || 0;
+  luotXem = Number(store.get('noel_luotXem')) || 0; nguoiXem = Number(store.get('noel_luotXemNguoi')) || 0;
 
   // 1) Hiện ngay số liệu lần trước (nếu có) để không phải chờ.
   var cache = store.get('noel_soLieu');
@@ -300,7 +300,7 @@
   // 3) Đếm lượt xem chạy ngầm, không làm chậm trang.
   setTimeout(function () {
     fetch(API + '?log=1&v=' + encodeURIComponent(vid)).then(function (r) { return r.json(); }).then(function (d) {
-      if (d && d.luotXem) { luotXem = d.luotXem; store.set('noel_luotXem', String(luotXem)); veFoot(); }
+      if (d && d.luotXem) { luotXem = d.luotXem; store.set('noel_luotXem', String(luotXem)); if (d.nguoiXem) { nguoiXem = d.nguoiXem; store.set('noel_luotXemNguoi', String(nguoiXem)); } veFoot(); }
     }).catch(function () {});
   }, 600);
 </script></body></html>
